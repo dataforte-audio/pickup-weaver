@@ -1,5 +1,5 @@
 diff --git a/distrho/src/DistrhoPluginVST3.cpp b/distrho/src/DistrhoPluginVST3.cpp
-index 7295c89..811fafa 100644
+index 7295c892..77b11dff 100644
 --- a/distrho/src/DistrhoPluginVST3.cpp
 +++ b/distrho/src/DistrhoPluginVST3.cpp
 @@ -1457,6 +1457,37 @@ public:
@@ -56,17 +56,24 @@ index 7295c89..811fafa 100644
         #endif
  
          return V3_OK;
-@@ -2880,7 +2920,13 @@ private:
+@@ -2880,8 +2920,8 @@ private:
  
      void updateParametersFromProcessing(v3_param_changes** const outparamsptr, const int32_t offset)
      {
-+       #ifdef DPF_VST3_PATCH_FLUSH_AND_CONTROLLER_ECHO
-+        // a null output parameter list is legal in VST3 (the validator tests it): no log flood
-+        if (outparamsptr == nullptr)
-+            return;
-+       #else
-         DISTRHO_SAFE_ASSERT_RETURN(outparamsptr != nullptr,);
-+       #endif
- 
+-        DISTRHO_SAFE_ASSERT_RETURN(outparamsptr != nullptr,);
+-
++        // a null output parameter list is legal, the host simply does not want parameter changes;
++        // keep going so the bookkeeping below (triggers, caches, UI changes) still happens
          float curValue, defValue;
          double normalized;
+ 
+@@ -2959,6 +2999,9 @@ private:
+                                             const double normalized,
+                                             const int32_t offset = 0)
+     {
++        if (outparamsptr == nullptr)
++            return true;
++
+         int32_t index = 0;
+         v3_param_value_queue** const queue = v3_cpp_obj(outparamsptr)->add_param_data(outparamsptr,
+                                                                                       &paramId, &index);

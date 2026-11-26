@@ -107,9 +107,15 @@ DPF's VST3 wrapper (also present on DPF `develop`):
 1. parameter changes sent with a zero-length `process()` ("flush", e.g. Cubase while stopped) were dropped;
 2. the edit controller didn't reflect `setParamNormalized` until the processor had seen the value
    (fixed by applying it to the plugin, which is why the plugin's `setParameterValue` must be thread-safe);
-3. a legal null output-parameter list logged an assertion on every block.
+3. a legal null output-parameter list logged an assertion on every block and skipped the bookkeeping
+   done in `updateParametersFromProcessing()` (trigger resets, output-parameter caches, UI changes).
 Without the patch the plugin still builds and works, but Steinberg's validator fails its
-"Parameter Bypass persistence" test. Worth offering upstream.
+"Parameter Bypass persistence" test.
+
+Upstream status: 1 and 2 are proposed as [DISTRHO/DPF#563](https://github.com/DISTRHO/DPF/pull/563),
+3 as [DISTRHO/DPF#565](https://github.com/DISTRHO/DPF/pull/565). Drop this patch (and the
+`#define`) once the `dpf/` pin contains them; until then the configure step applies it, and it
+fails loudly if the submodule moves to a revision where it no longer applies.
 
 ## Verification (this machine, x86-64 Linux)
 - CLAP and LV2: `tests/test_plugin.py` renders 5 scenarios (defaults, complex static setting, bypass,
