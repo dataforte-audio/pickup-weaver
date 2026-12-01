@@ -6,6 +6,8 @@
 # Targets:
 #   make               initialise the DPF submodule and build everything
 #                      (LV2 + modgui, VST2, VST3, CLAP) into plugin/build/bin
+#   make FORMATS=vst3  only the listed formats, colon-separated (used by the
+#                      CI releases: FORMATS=lv2:vst3:clap / vst3 / au)
 #   make install       install the LV2 bundle into $(INSTALL_DIR)
 #   make install-all   also VST2, VST3 and CLAP into $(VST2_DIR) / $(VST3_DIR) / $(CLAP_DIR)
 #   make test          end-to-end CLAP/LV2 vs standalone-core test (needs numpy, lilv)
@@ -13,6 +15,13 @@
 
 PLUG       := pickup_weaver
 BUILD_DIR  ?= plugin/build
+
+# CMake cache override for PW_TARGETS (see plugin/CMakeLists.txt); the
+# colon-separated list becomes CMake's semicolon-separated one and is
+# quoted for the shell.
+ifneq ($(FORMATS),)
+CMAKE_FORMATS := -DPW_TARGETS="$(subst :,;,$(FORMATS))"
+endif
 
 PREFIX      ?= /usr
 INSTALL_DIR ?= $(PREFIX)/lib/lv2
@@ -30,7 +39,7 @@ dpf:
 	git submodule update --init --recursive
 
 build: dpf
-	cmake -S plugin -B $(BUILD_DIR) -DCMAKE_BUILD_TYPE=Release
+	cmake -S plugin -B $(BUILD_DIR) -DCMAKE_BUILD_TYPE=Release $(CMAKE_FORMATS)
 	cmake --build $(BUILD_DIR) -j$$(nproc)
 
 install: build

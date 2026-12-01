@@ -71,13 +71,17 @@ House rule: **editor-class UIs use NanoVG/DGL** (OpenGL); cairo is reserved for 
 ```bash
 git submodule update --init --recursive      # DPF (+ pugl); done by make
 make                                         # -> plugin/build/bin/
+make FORMATS=lv2:vst3:clap                   # only the listed formats
 make install INSTALL_DIR=~/.lv2
 make install-all INSTALL_DIR=~/.lv2 VST2_DIR=~/.vst VST3_DIR=~/.vst3 CLAP_DIR=~/.clap
 ```
 
-Prebuilt Linux x86_64 and arm64 archives are attached to the GitHub
-releases (the release workflow builds them with CMake; the DPF Makefile
-action is not used because this project uses CMake).
+Prebuilt 64-bit archives are attached to the GitHub releases: Linux x86_64
+and arm64 (LV2 + VST3 + CLAP), Windows x86_64 (VST3) and macOS x86_64/arm64
+(AU). The release workflow drives CMake directly (the DPF Makefile action is
+not used because this project uses CMake) and selects the formats with
+`-DPW_TARGETS`; `make FORMATS=lv2:vst3:clap` passes the same selection
+through the house Makefile.
 
 `make` configures and builds with CMake (Release), producing
 `pickup_weaver.lv2` (DSP + UI + modgui), `pickup_weaver.vst3`,

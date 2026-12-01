@@ -47,8 +47,15 @@ add_subdirectory("${DPF_DIR}" dpf)
 # DSP core (pickup_weaver_dsp: header-only + runtime-dispatched AVX translation unit on x86)
 add_subdirectory("${CMAKE_CURRENT_SOURCE_DIR}/../dsp" pickup_weaver_dsp)
 
+# Plugin formats to build. The default builds all of them locally; the
+# release workflow overrides it per platform:
+#   Linux   -DPW_TARGETS="lv2;vst3;clap"
+#   Windows -DPW_TARGETS="vst3"
+#   macOS   -DPW_TARGETS="au"
+set(PW_TARGETS "lv2;vst2;vst3;clap" CACHE STRING "DPF plugin formats to build")
+
 dpf_add_plugin(pickup_weaver
-    TARGETS lv2 vst2 vst3 clap
+    TARGETS ${PW_TARGETS}
     FILES_DSP src/PluginPickupWeaver.cpp
     FILES_UI src/PluginPickupWeaverUI.cpp src/UIPainter.cpp src/UIAssets.cpp)
 
@@ -58,25 +65,28 @@ target_link_libraries(pickup_weaver PUBLIC pickup_weaver_dsp)
 
 # Ship the modgui (MOD Devices / MOD Desktop / Zynthian) inside the LV2 bundle.
 # The manifest wiring (rdfs:seeAlso <modgui.ttl>) comes from DISTRHO_PLUGIN_USES_MODGUI.
-set(PW_LV2_BUNDLE "${CMAKE_CURRENT_BINARY_DIR}/bin/pickup_weaver.lv2")
-add_custom_target(pickup_weaver_modgui ALL
-    COMMAND "${CMAKE_COMMAND}" -E make_directory "${PW_LV2_BUNDLE}/modgui"
-    COMMAND "${CMAKE_COMMAND}" -E copy_if_different
-        "${CMAKE_CURRENT_SOURCE_DIR}/modgui/modgui.ttl"
-        "${PW_LV2_BUNDLE}/modgui.ttl"
-    COMMAND "${CMAKE_COMMAND}" -E copy_if_different
-        "${CMAKE_CURRENT_SOURCE_DIR}/modgui/icon.html"
-        "${CMAKE_CURRENT_SOURCE_DIR}/modgui/stylesheet.css"
-        "${CMAKE_CURRENT_SOURCE_DIR}/modgui/background.png"
-        "${CMAKE_CURRENT_SOURCE_DIR}/modgui/knobs.png"
-        "${CMAKE_CURRENT_SOURCE_DIR}/modgui/screenshot.png"
-        "${CMAKE_CURRENT_SOURCE_DIR}/modgui/thumbnail.png"
-        "${PW_LV2_BUNDLE}/modgui"
-    COMMENT "shipping modgui into the LV2 bundle")
-add_dependencies(pickup_weaver_modgui pickup_weaver-lv2)
+if("lv2" IN_LIST PW_TARGETS)
+    set(PW_LV2_BUNDLE "${CMAKE_CURRENT_BINARY_DIR}/bin/pickup_weaver.lv2")
+    add_custom_target(pickup_weaver_modgui ALL
+        COMMAND "${CMAKE_COMMAND}" -E make_directory "${PW_LV2_BUNDLE}/modgui"
+        COMMAND "${CMAKE_COMMAND}" -E copy_if_different
+            "${CMAKE_CURRENT_SOURCE_DIR}/modgui/modgui.ttl"
+            "${PW_LV2_BUNDLE}/modgui.ttl"
+        COMMAND "${CMAKE_COMMAND}" -E copy_if_different
+            "${CMAKE_CURRENT_SOURCE_DIR}/modgui/icon.html"
+            "${CMAKE_CURRENT_SOURCE_DIR}/modgui/stylesheet.css"
+            "${CMAKE_CURRENT_SOURCE_DIR}/modgui/background.png"
+            "${CMAKE_CURRENT_SOURCE_DIR}/modgui/knobs.png"
+            "${CMAKE_CURRENT_SOURCE_DIR}/modgui/screenshot.png"
+            "${CMAKE_CURRENT_SOURCE_DIR}/modgui/thumbnail.png"
+            "${PW_LV2_BUNDLE}/modgui"
+        COMMENT "shipping modgui into the LV2 bundle")
+    add_dependencies(pickup_weaver_modgui pickup_weaver-lv2)
+endif()
 
-# Offscreen GUI renderer (developer tool: screenshots and modgui assets; needs Xvfb at runtime)
-if(NOT MSVC)
+# Offscreen GUI renderer (developer tool: screenshots and modgui assets; needs X11
+# and Xvfb at runtime, so it is a Linux-only target)
+if(UNIX AND NOT APPLE)
     add_executable(pw_render_ui
         tools/render_ui.cpp
         src/UIPainter.cpp
