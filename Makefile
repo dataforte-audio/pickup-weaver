@@ -67,7 +67,7 @@ distclean: clean
 site:
 	python3 tools/gen_site.py
 
-site-check:
-	python3 tools/gen_site.py --check
-
-.PHONY: site site-check
+# No site-check target: the fragment's images are copied from
+# plugin/gui-preview, which is a build product of the NanoVG UI and is not
+# committed. Regenerate that first, then run `make site`.
+.PHONY: site
