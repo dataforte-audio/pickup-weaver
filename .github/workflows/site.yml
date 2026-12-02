@@ -1,0 +1,23 @@
+name: site
+
+# Validates the website fragment in site/ and checks that its images still match
+# the UI previews they were copied from.
+on:
+  push:
+    paths:
+      - 'site/**'
+      - 'plugin/gui-preview/**'
+      - 'plugin/modgui/screenshot.png'
+      - 'tools/gen_site.py'
+      - 'Makefile'
+  pull_request:
+    paths:
+      - 'site/**'
+      - 'plugin/gui-preview/**'
+      - 'plugin/modgui/screenshot.png'
+      - 'tools/gen_site.py'
+  workflow_dispatch:
+
+jobs:
+  validate:
+    uses: dataforte-audio/site-spec/.github/workflows/validate-site.yml@v1

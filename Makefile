@@ -62,3 +62,12 @@ clean:
 
 distclean: clean
 	git submodule deinit -f --all
+
+# --- website fragment -------------------------------------------------------
+site:
+	python3 tools/gen_site.py
+
+site-check:
+	python3 tools/gen_site.py --check
+
+.PHONY: site site-check

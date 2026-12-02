@@ -1,0 +1,53 @@
+{
+  "$schema": "https://raw.githubusercontent.com/dataforte-audio/site-spec/v1/plugin.schema.json",
+  "schema_version": 1,
+  "id": "pickupweaver",
+  "name": "Pickup Weaver",
+  "tagline": "One guitar pickup, heard as another",
+  "status": "stable",
+  "categories": [
+    "eq-filter"
+  ],
+  "tags": [
+    "pickup",
+    "hollow-body",
+    "tone",
+    "simulation"
+  ],
+  "features": [
+    "29 factory pickups across four families, plus a two-axis custom model",
+    "Morphs continuously between source and target, not a preset switch",
+    "Resonance, load and cable capacitance from the pickup's own network",
+    "Hollow-body resonance and a passive tone pot in the same model"
+  ],
+  "based_on": {
+    "circuit": "pickup and instrument-body electrical network",
+    "note": "Not an emulation of a product: a model of what a pickup, its load and the body do to a signal."
+  },
+  "hero": "images/hero.png",
+  "hero_alt": "Pickup Weaver's editor with the default single-coil target",
+  "gallery": [
+    {
+      "image": "images/gui-custom-model.png",
+      "caption": "The two-axis custom model"
+    },
+    {
+      "image": "images/modgui-pedal.png",
+      "caption": "The modgui pedal view"
+    }
+  ],
+  "demos": [],
+  "attribution": [
+    {
+      "name": "DPF",
+      "license": "GPL-2.0-or-later",
+      "url": "https://github.com/DISTRHO/DPF"
+    },
+    {
+      "name": "NanoVG / DGL",
+      "license": "zlib",
+      "url": "https://github.com/DISTRHO/DGL"
+    }
+  ],
+  "links": {}
+}
