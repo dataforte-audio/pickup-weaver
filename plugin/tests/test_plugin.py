@@ -90,6 +90,21 @@ def main():
                                         "" if same else " (max %.2e)" % np.abs(y - r).max()))
             changed = not np.array_equal(r, x)
             print("%-30s bs=%-4d %s | output differs from input: %s" % (name, bs, " | ".join(row), changed))
+
+    # freewheeling: a static setting must render identically at any block
+    # size (an offline host may freewheel with odd block lengths)
+    base = None
+    for bs in (512, 173, 7):
+        o = os.path.join(OUT, "freewheel_lv2_%d.f32" % bs)
+        sh([os.path.join(OUT, "lv2_host"), "http://dataforte.net/plugins/pickupweaver", inp, o, str(n), str(bs)],
+           env=env)
+        y = np.fromfile(o, dtype="<f4")
+        if base is None:
+            base = y
+        same = np.array_equal(y, base)
+        ok &= same
+        print("%-30s bs=%-4d %s" % ("freewheeling (LV2)", bs, "same as 512" if same else "DIFFERENT"))
+
     print("ALL BIT-IDENTICAL" if ok else "MISMATCHES FOUND")
     return 0 if ok else 1
 
