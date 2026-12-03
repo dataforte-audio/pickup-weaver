@@ -32,7 +32,7 @@ protected:
     }
     const char* getMaker() const override { return DISTRHO_PLUGIN_BRAND; }
     const char* getLicense() const override { return "GPL-2.0-or-later"; }
-    uint32_t getVersion() const override { return d_version(0, 9, 0); }
+    uint32_t getVersion() const override { return d_version(0, 9, 1); }
     int64_t getUniqueId() const override { return d_cconst('p', 'k', 'W', 'v'); }
 
     // ---- init ----
